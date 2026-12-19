@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+mainmenu "Licence plate reader"
+
+config PLATE_READER
+	bool
+	default y
+	select USE_STM32_HAL_RAMCFG
+	select USE_STM32_HAL_CACHEAXI
+	select FPU
+
+menuconfig PLATE_LINK
+	bool "Send plates to a PC over Ethernet"
+	default y
+	depends on NETWORKING
+
+if PLATE_LINK
+
+config PLATE_LINK_HOST
+	string "IPv4 address of the PC running secure_alpr_receiver.py"
+	default "192.168.1.10"
+
+config PLATE_LINK_PORT
+	int "TCP port"
+	default 9000
+
+config PLATE_LINK_KEY
+	string "Shared key, 32 characters"
+	default "ALPR-ELE529-SECURE-AES256-KEY!01"
+	help
+	  The default is the public demo key of this repository and protects nothing.
+	  Set your own here and in secure_alpr_receiver.py for real use.
+
+endif
+
+source "Kconfig.zephyr"
