@@ -628,9 +628,9 @@ static const stai_network_info __stai_plaka_network_info = {
     .n_weights = STAI_PLAKA_WEIGHTS_NUM,
     .n_states = STAI_PLAKA_STATES_NUM,
 
-    .c_model_datetime = "2026-12-25 23:56:52",
+    .c_model_datetime = "2026-12-26 00:12:56",
 
-    .n_nodes = 438,
+    .n_nodes = 437,
 
     .inputs = (stai_tensor[STAI_PLAKA_IN_NUM]) {
       STAI_INIT_TENSOR(

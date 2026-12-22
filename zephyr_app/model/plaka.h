@@ -2,7 +2,7 @@
   ******************************************************************************
   * @file    plaka.h
   * @author  STEdgeAI
-  * @date    2026-12-25 23:56:52
+  * @date    2026-12-26 00:12:56
   * @brief   Minimal description of the generated c-implemention of the network
   ******************************************************************************
   * @attention
