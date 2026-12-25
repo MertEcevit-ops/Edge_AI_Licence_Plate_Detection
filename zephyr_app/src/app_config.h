@@ -30,5 +30,7 @@
 
 /* Safety */
 #define WATCHDOG_MS 8000
+#define STUCK_MS    3000 /* the console names the step in which the loop is stuck */
+#define STATUS_MS   5000 /* one status line on the console */
 
 #endif
