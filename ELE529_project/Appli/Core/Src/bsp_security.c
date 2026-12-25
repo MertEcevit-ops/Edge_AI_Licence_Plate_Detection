@@ -3,7 +3,7 @@
 static HASH_HandleTypeDef hhash;
 static RNG_HandleTypeDef  hrng;
 static PKA_HandleTypeDef  hpka;
-static CRYP_HandleTypeDef hcryp; /* Donanımsal Kripto (AES/SAES) Yapısı */
+static CRYP_HandleTypeDef hcryp; /* Hardware crypto (AES/SAES) handle */
 static uint8_t security_opened = 0U;
 
 static BSP_Security_StatusTypeDef BSP_Security_HASH_Open(void);
@@ -71,12 +71,12 @@ BSP_Security_StatusTypeDef BSP_Security_SHA256(const uint8_t *data, size_t data_
   return BSP_SECURITY_OK;
 }
 
-/* Donanımsal Secure AES Şifreleme Motoru */
+/* Hardware Secure AES encryption */
 BSP_Security_StatusTypeDef BSP_Security_AES256_CBC_Encrypt(const uint8_t *key, const uint8_t *iv,
                                                            const uint8_t *plaintext, uint32_t length,
                                                            uint8_t *ciphertext)
 {
-  hcryp.Instance = SAES; /* STM32N6 Secure AES Donanımı */
+  hcryp.Instance = SAES; /* STM32N6 Secure AES peripheral */
   hcryp.Init.DataType      = CRYP_DATATYPE_8B;
   hcryp.Init.KeySize       = CRYP_KEYSIZE_256B;
   hcryp.Init.pKey          = (uint32_t *)key;
@@ -95,7 +95,7 @@ BSP_Security_StatusTypeDef BSP_Security_AES256_CBC_Encrypt(const uint8_t *key, c
   return BSP_SECURITY_OK;
 }
 
-/* Donanımsal HMAC-SHA256 Doğrulama Motoru */
+/* Hardware HMAC-SHA256 */
 BSP_Security_StatusTypeDef BSP_Security_HMAC_SHA256(const uint8_t *key, uint16_t key_len,
                                                     const uint8_t *data, size_t data_len,
                                                     uint8_t digest[32])
