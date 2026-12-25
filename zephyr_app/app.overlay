@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/ {
+	chosen {
+		zephyr,camera_aux = &pipe_aux;
+	};
+};
+
+/* The NPU and its four private memories (4 x 448 KB) */
+&npu {
+	status = "okay";
+};
+
+&axisram3 {
+	status = "okay";
+};
+
+&axisram4 {
+	status = "okay";
+};
+
+&axisram5 {
+	status = "okay";
+};
+
+&axisram6 {
+	status = "okay";
+};
