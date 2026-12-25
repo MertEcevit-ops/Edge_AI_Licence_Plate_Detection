@@ -1,0 +1,3 @@
+# the repository ignores *.hex; the network weights must be kept
+!model/*_weights.hex
+__pycache__/

@@ -1,0 +1,6 @@
+west-commands:
+  - file: zephyr_app/scripts/flash_weights.py
+    commands:
+      - name: flash-weights
+        class: FlashWeights
+        help: write the weights of both networks to the external flash
