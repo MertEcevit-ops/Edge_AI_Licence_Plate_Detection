@@ -14,27 +14,27 @@ typedef enum
   BSP_SECURITY_ERROR = 0x01U
 } BSP_Security_StatusTypeDef;
 
-/* Donanım Sürücü Yönetimi */
+/* Driver start and stop */
 BSP_Security_StatusTypeDef BSP_Security_Open(void);
 BSP_Security_StatusTypeDef BSP_Security_Close(void);
 
-/* Donanımsal RNG (Rastgele Sayı Üretici) */
+/* Hardware RNG (random numbers) */
 BSP_Security_StatusTypeDef BSP_Security_Random(uint8_t *buffer, size_t buffer_len);
 
-/* Donanımsal Düz HASH (SHA-256) */
+/* Hardware hash (SHA-256) */
 BSP_Security_StatusTypeDef BSP_Security_SHA256(const uint8_t *data, size_t data_len, uint8_t digest[32]);
 
-/* [YENİ] Donanımsal SAES (Secure AES-256-CBC Şifreleme) */
+/* Hardware SAES (AES-256-CBC encryption) */
 BSP_Security_StatusTypeDef BSP_Security_AES256_CBC_Encrypt(const uint8_t *key, const uint8_t *iv,
                                                            const uint8_t *plaintext, uint32_t length,
                                                            uint8_t *ciphertext);
 
-/* [YENİ] Donanımsal HASH (HMAC-SHA256 Veri Doğrulama) */
+/* Hardware HMAC-SHA256 (authentication) */
 BSP_Security_StatusTypeDef BSP_Security_HMAC_SHA256(const uint8_t *key, uint16_t key_len,
                                                     const uint8_t *data, size_t data_len,
                                                     uint8_t digest[32]);
 
-/* Handle Erişim Fonksiyonları */
+/* Access to the HAL handles */
 HASH_HandleTypeDef *BSP_Security_GetHashHandle(void);
 RNG_HandleTypeDef  *BSP_Security_GetRngHandle(void);
 PKA_HandleTypeDef  *BSP_Security_GetPkaHandle(void);

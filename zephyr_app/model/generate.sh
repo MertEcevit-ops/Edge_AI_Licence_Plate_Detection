@@ -16,5 +16,5 @@ gen() { # name, flash address (the same as in name.mpool)
 	grep -E 'npuRAM[3-6] .*\]: |octoFlash .*\]: +[0-9.]+ [kM]B|number of epochs|hybrid|pure (soft|hard)' "$tmp/out/$1_generate_report.txt" | tr -s ' ' | sort -u
 	rm -r "$tmp"
 }
-gen plaka 0x70800000
-gen oku 0x70C00000
+gen detector 0x70800000
+gen reader 0x70C00000

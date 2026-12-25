@@ -30,5 +30,5 @@ for p in sorted((raw / 'images').glob('*.jpg'), key=lambda p: int(p.stem)):
 with open(out / 'labels.csv', 'w', newline='') as f:
     csv.writer(f).writerows([['file', 'split', 'text', 'agree', 'reads', 'x0', 'y0', 'x1', 'y1'], *rows])
 for s in ('train', 'val', 'test'):
-    q = [r for r in rows if r[1] == s]; print(s, len(q), 'gecerli', sum(bool(r[2]) for r in q), 'iki okuma ayni', sum(r[3] and bool(r[2]) for r in q))
-print('kucuk atlanan', small); print([r[4] for r in rows if not r[2]][:25])
+    q = [r for r in rows if r[1] == s]; print(s, len(q), 'valid', sum(bool(r[2]) for r in q), 'both reads equal', sum(r[3] and bool(r[2]) for r in q))
+print('too small, skipped', small); print([r[4] for r in rows if not r[2]][:25])

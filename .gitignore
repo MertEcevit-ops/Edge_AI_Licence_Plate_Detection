@@ -1,12 +1,12 @@
 # -----------------------------
-# Build Çıktıları (Derleme Dosyaları)
+# Build output
 # -----------------------------
 Debug/
 Release/
 build/
 
 # -----------------------------
-# Nesne ve Çalıştırılabilir Dosyalar
+# Objects and executables
 # -----------------------------
 *.o
 *.d
@@ -18,9 +18,9 @@ build/
 *.su
 
 # -----------------------------
-# Editör ve İşletim Sistemi Dosyaları
+# Editor and operating system files
 # -----------------------------
-# Görselde yer alan ..gitignore.swp gibi geçici dosyalar için:
+# Temporary files such as ..gitignore.swp
 *.swp
 *.swo
 *~
@@ -28,6 +28,7 @@ build/
 Thumbs.db
 
 # -----------------------------
-# STM32CubeMX Yedek Dosyaları
+# STM32CubeMX backup files
 # -----------------------------
 *.bak
+__pycache__/

@@ -16,7 +16,7 @@ if torch.version.hip:
 ap = argparse.ArgumentParser()
 ap.add_argument('data'); ap.add_argument('--out', default='runs')
 ap.add_argument('--weights', default='yolov8n.pt'); ap.add_argument('--epochs', type=int, default=120)
-ap.add_argument('--name', default='plaka_v8n_480')
+ap.add_argument('--name', default='detector_v8n_480')
 a = ap.parse_args()
 YOLO(a.weights).train(
     data=a.data, epochs=a.epochs, imgsz=480, batch=64, device=0, workers=10, seed=0,
