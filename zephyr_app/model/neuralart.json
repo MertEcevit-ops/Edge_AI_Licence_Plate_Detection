@@ -1,0 +1,13 @@
+{
+ "Globals": {},
+ "Profiles": {
+  "plaka": {
+   "memory_pool": "./plaka.mpool",
+   "options": "--enable-epoch-controller -O3 --all-buffers-info --cache-maintenance --Oalt-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os"
+  },
+  "oku": {
+   "memory_pool": "./oku.mpool",
+   "options": "--enable-epoch-controller -O3 --all-buffers-info --cache-maintenance --Oalt-sched --native-float --enable-virtual-mem-pools --Omax-ca-pipe 4 --Ocache-opt --Os"
+  }
+ }
+}
