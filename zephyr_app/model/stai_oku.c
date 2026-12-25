@@ -628,7 +628,7 @@ static const stai_network_info __stai_oku_network_info = {
     .n_weights = STAI_OKU_WEIGHTS_NUM,
     .n_states = STAI_OKU_STATES_NUM,
 
-    .c_model_datetime = "2026-12-25 23:56:59",
+    .c_model_datetime = "2026-12-26 00:13:05",
 
     .n_nodes = 46,
 

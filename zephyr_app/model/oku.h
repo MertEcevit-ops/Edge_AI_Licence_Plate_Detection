@@ -2,7 +2,7 @@
   ******************************************************************************
   * @file    oku.h
   * @author  STEdgeAI
-  * @date    2026-12-25 23:56:59
+  * @date    2026-12-26 00:13:05
   * @brief   Minimal description of the generated c-implemention of the network
   ******************************************************************************
   * @attention
