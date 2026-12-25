@@ -1,8 +1,8 @@
 /**
   ******************************************************************************
-  * @file    oku.h
+  * @file    reader.h
   * @author  STEdgeAI
-  * @date    2026-12-26 00:13:05
+  * @date    2026-12-26 00:57:51
   * @brief   Minimal description of the generated c-implemention of the network
   ******************************************************************************
   * @attention
@@ -15,27 +15,27 @@
   * If no LICENSE file comes with this software, it is provided AS-IS.
   ******************************************************************************
   */
-#ifndef LL_ATON_OKU_H
-#define LL_ATON_OKU_H
+#ifndef LL_ATON_READER_H
+#define LL_ATON_READER_H
 
 /******************************************************************************/
-#define LL_ATON_OKU_C_MODEL_NAME        "oku"
-#define LL_ATON_OKU_ORIGIN_MODEL_NAME   "oku_int8"
+#define LL_ATON_READER_C_MODEL_NAME        "reader"
+#define LL_ATON_READER_ORIGIN_MODEL_NAME   "reader_int8"
 
 /************************** USER ALLOCATED IOs ********************************/
-#define LL_ATON_OKU_USER_ALLOCATED_INPUTS   (1)  // Number of input buffers not allocated by the compiler
+#define LL_ATON_READER_USER_ALLOCATED_INPUTS   (1)  // Number of input buffers not allocated by the compiler
 // No user allocated outputs
 
 /************************** INPUTS ********************************************/
-#define LL_ATON_OKU_IN_NUM        (1)    // Total number of input buffers
+#define LL_ATON_READER_IN_NUM        (1)    // Total number of input buffers
 // Input buffer 1 -- Input_0_out_0
-#define LL_ATON_OKU_IN_1_ALIGNMENT   (32)
-#define LL_ATON_OKU_IN_1_SIZE_BYTES  (5120)
+#define LL_ATON_READER_IN_1_ALIGNMENT   (32)
+#define LL_ATON_READER_IN_1_SIZE_BYTES  (5120)
 
 /************************** OUTPUTS *******************************************/
-#define LL_ATON_OKU_OUT_NUM        (1)    // Total number of output buffers
+#define LL_ATON_READER_OUT_NUM        (1)    // Total number of output buffers
 // Output buffer 1 -- Transpose_43_out_0
-#define LL_ATON_OKU_OUT_1_ALIGNMENT   (32)
-#define LL_ATON_OKU_OUT_1_SIZE_BYTES  (1360)
+#define LL_ATON_READER_OUT_1_ALIGNMENT   (32)
+#define LL_ATON_READER_OUT_1_SIZE_BYTES  (1360)
 
-#endif /* LL_ATON_OKU_H */
+#endif /* LL_ATON_READER_H */

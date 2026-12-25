@@ -3,7 +3,7 @@
 
 /**
  ******************************************************************************
- * @file    stai_oku.c
+ * @file    stai_reader.c
  * @author  SRA Artificial Intelligence & Embedded Architectures
  * @brief   Implementation of ST.AI platform public APIs for ATON
  ******************************************************************************
@@ -19,23 +19,23 @@
  ******************************************************************************
  */
 
-#include "stai_oku.h"
+#include "stai_reader.h"
 #include "ll_aton_rt_user_api.h"
 #include "ll_aton_util.h"
 #include "ll_aton_version.h"
 
 /* Status variables */
-LL_ATON_DECLARE_NAMED_NN_INTERFACE(oku);
+LL_ATON_DECLARE_NAMED_NN_INTERFACE(reader);
 
 /* Helper macros & functions */
 #define __LL_ATON_STAI_CHECK_NETWORK_INTERFACE(nn_interface_ptr, ctx)                                                  \
   do                                                                                                                   \
   {                                                                                                                    \
-    if ((nn_interface_ptr) != &NN_Interface_oku)                                                     \
+    if ((nn_interface_ptr) != &NN_Interface_reader)                                                     \
       __LL_ATON_STAI_SET_1ST_CTX_ERROR_AND_RETURN((ctx), STAI_ERROR_NETWORK_INVALID_CONTEXT_HANDLE);                   \
   } while (0)
 
-static inline stai_return_code __ll_aton_stai_oku_get_inputs_or_weights(stai_network *network,
+static inline stai_return_code __ll_aton_stai_reader_get_inputs_or_weights(stai_network *network,
                                                                                           stai_ptr *pointers,
                                                                                           stai_size *n_ptrs,
                                                                                           bool inputs)
@@ -80,33 +80,33 @@ static inline stai_return_code __ll_aton_stai_oku_get_inputs_or_weights(stai_net
   }
   else
   {
-    STAI_ASSERT((inputs ? STAI_OKU_IN_NUM : STAI_OKU_WEIGHTS_NUM) == 0);
+    STAI_ASSERT((inputs ? STAI_READER_IN_NUM : STAI_READER_WEIGHTS_NUM) == 0);
   }
 #ifndef NDEBUG
   if (inputs)
   {
-    STAI_ASSERT(cnt == STAI_OKU_IN_NUM);
+    STAI_ASSERT(cnt == STAI_READER_IN_NUM);
   }
   else
   {
-    STAI_ASSERT(cnt == STAI_OKU_WEIGHTS_NUM);
+    STAI_ASSERT(cnt == STAI_READER_WEIGHTS_NUM);
   }
 #endif // !NDEBUG
 
   /* save number of elements return value */
   if (inputs)
   {
-    *n_ptrs = STAI_OKU_IN_NUM;
+    *n_ptrs = STAI_READER_IN_NUM;
   }
   else
   {
-    *n_ptrs = STAI_OKU_WEIGHTS_NUM;
+    *n_ptrs = STAI_READER_WEIGHTS_NUM;
   }
 
   return STAI_SUCCESS;
 }
 
-static inline stai_return_code __ll_aton_stai_oku_get_outputs_or_activations(stai_network *network,
+static inline stai_return_code __ll_aton_stai_reader_get_outputs_or_activations(stai_network *network,
                                                                                                stai_ptr *pointers,
                                                                                                stai_size *n_ptrs,
                                                                                                bool outputs)
@@ -157,33 +157,33 @@ static inline stai_return_code __ll_aton_stai_oku_get_outputs_or_activations(sta
   }
   else
   {
-    STAI_ASSERT((outputs ? STAI_OKU_OUT_NUM : STAI_OKU_ACTIVATIONS_NUM) == 0);
+    STAI_ASSERT((outputs ? STAI_READER_OUT_NUM : STAI_READER_ACTIVATIONS_NUM) == 0);
   }
 #ifndef NDEBUG
   if (outputs)
   {
-    STAI_ASSERT(cnt == STAI_OKU_OUT_NUM);
+    STAI_ASSERT(cnt == STAI_READER_OUT_NUM);
   }
   else
   {
-    STAI_ASSERT(cnt == STAI_OKU_ACTIVATIONS_NUM);
+    STAI_ASSERT(cnt == STAI_READER_ACTIVATIONS_NUM);
   }
 #endif // !NDEBUG
 
   /* save number of elements return value */
   if (outputs)
   {
-    *n_ptrs = STAI_OKU_OUT_NUM;
+    *n_ptrs = STAI_READER_OUT_NUM;
   }
   else
   {
-    *n_ptrs = STAI_OKU_ACTIVATIONS_NUM;
+    *n_ptrs = STAI_READER_ACTIVATIONS_NUM;
   }
 
   return STAI_SUCCESS;
 }
 
-static inline stai_return_code __ll_aton_stai_oku_set_inputs_or_weights(stai_network *network,
+static inline stai_return_code __ll_aton_stai_reader_set_inputs_or_weights(stai_network *network,
                                                                                           const stai_ptr *pointers,
                                                                                           const stai_size n_ptrs,
                                                                                           bool inputs)
@@ -203,12 +203,12 @@ static inline stai_return_code __ll_aton_stai_oku_set_inputs_or_weights(stai_net
 
   if (inputs)
   {
-    if (n_ptrs != STAI_OKU_IN_NUM)
+    if (n_ptrs != STAI_READER_IN_NUM)
       __LL_ATON_STAI_SET_1ST_CTX_ERROR_AND_RETURN((_stai_aton_context *)network, STAI_ERROR_NETWORK_INVALID_IN_NUM);
   }
   else
   {
-    if (n_ptrs != STAI_OKU_WEIGHTS_NUM)
+    if (n_ptrs != STAI_READER_WEIGHTS_NUM)
       __LL_ATON_STAI_SET_1ST_CTX_ERROR_AND_RETURN((_stai_aton_context *)network,
                                                   STAI_ERROR_NETWORK_INVALID_WEIGHTS_NUM);
   }
@@ -250,23 +250,23 @@ static inline stai_return_code __ll_aton_stai_oku_set_inputs_or_weights(stai_net
   }
   else
   {
-    STAI_ASSERT((inputs ? STAI_OKU_IN_NUM : STAI_OKU_WEIGHTS_NUM) == 0);
+    STAI_ASSERT((inputs ? STAI_READER_IN_NUM : STAI_READER_WEIGHTS_NUM) == 0);
   }
 #ifndef NDEBUG
   if (inputs)
   {
-    STAI_ASSERT(cnt == STAI_OKU_IN_NUM);
+    STAI_ASSERT(cnt == STAI_READER_IN_NUM);
   }
   else
   {
-    STAI_ASSERT(cnt == STAI_OKU_WEIGHTS_NUM);
+    STAI_ASSERT(cnt == STAI_READER_WEIGHTS_NUM);
   }
 #endif // !NDEBUG
 
   return STAI_SUCCESS;
 }
 
-static inline stai_return_code __ll_aton_stai_oku_set_outputs_or_activations(stai_network *network,
+static inline stai_return_code __ll_aton_stai_reader_set_outputs_or_activations(stai_network *network,
                                                                                                const stai_ptr *pointers,
                                                                                                const stai_size n_ptrs,
                                                                                                bool outputs)
@@ -293,12 +293,12 @@ static inline stai_return_code __ll_aton_stai_oku_set_outputs_or_activations(sta
 
   if (outputs)
   {
-    if (n_ptrs != STAI_OKU_OUT_NUM)
+    if (n_ptrs != STAI_READER_OUT_NUM)
       __LL_ATON_STAI_SET_1ST_CTX_ERROR_AND_RETURN((_stai_aton_context *)network, STAI_ERROR_NETWORK_INVALID_OUT_NUM);
   }
   else
   {
-    if (n_ptrs != STAI_OKU_ACTIVATIONS_NUM)
+    if (n_ptrs != STAI_READER_ACTIVATIONS_NUM)
       __LL_ATON_STAI_SET_1ST_CTX_ERROR_AND_RETURN((_stai_aton_context *)network, STAI_ERROR_NETWORK_INVALID_OUT_NUM);
   }
 
@@ -337,16 +337,16 @@ static inline stai_return_code __ll_aton_stai_oku_set_outputs_or_activations(sta
   }
   else
   {
-    STAI_ASSERT((outputs ? STAI_OKU_OUT_NUM : STAI_OKU_ACTIVATIONS_NUM) == 0);
+    STAI_ASSERT((outputs ? STAI_READER_OUT_NUM : STAI_READER_ACTIVATIONS_NUM) == 0);
   }
 #ifndef NDEBUG
   if (outputs)
   {
-    STAI_ASSERT(cnt == STAI_OKU_OUT_NUM);
+    STAI_ASSERT(cnt == STAI_READER_OUT_NUM);
   }
   else
   {
-    STAI_ASSERT(cnt == STAI_OKU_ACTIVATIONS_NUM);
+    STAI_ASSERT(cnt == STAI_READER_ACTIVATIONS_NUM);
   }
 #endif // !NDEBUG
 
@@ -356,7 +356,7 @@ static inline stai_return_code __ll_aton_stai_oku_set_outputs_or_activations(sta
 /*****************************************************************************/
 /*  Network management APIs  */
 STAI_API_ENTRY
-stai_return_code stai_oku_init(stai_network *network)
+stai_return_code stai_reader_init(stai_network *network)
 {
   /* check context handle */
   if (!network)
@@ -366,7 +366,7 @@ stai_return_code stai_oku_init(stai_network *network)
   if (ctx->network_instance.network != NULL) // already initialized
     __LL_ATON_STAI_SET_1ST_CTX_ERROR_AND_RETURN(ctx, STAI_ERROR_NETWORK_INVALID_CONTEXT_HANDLE);
 
-  ctx->network_instance.network = (const NN_Interface_TypeDef *)&NN_Interface_oku;
+  ctx->network_instance.network = (const NN_Interface_TypeDef *)&NN_Interface_reader;
   ctx->exec_status = STAI_SUCCESS;
   ctx->first_error = STAI_SUCCESS;
 
@@ -376,7 +376,7 @@ stai_return_code stai_oku_init(stai_network *network)
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_deinit(stai_network *network)
+stai_return_code stai_reader_deinit(stai_network *network)
 {
   __LL_ATON_STAI_ACQUIRE_INTERFACE(nn_i_ptr, network);
   __LL_ATON_STAI_CHECK_NETWORK_INTERFACE(nn_i_ptr, (_stai_aton_context *)network);
@@ -402,7 +402,7 @@ stai_return_code stai_oku_deinit(stai_network *network)
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_run(stai_network *network, const stai_run_mode mode)
+stai_return_code stai_reader_run(stai_network *network, const stai_run_mode mode)
 {
   /* check context & network interface handle */
   __LL_ATON_STAI_ACQUIRE_INTERFACE(nn_i_ptr, network);
@@ -412,7 +412,7 @@ stai_return_code stai_oku_run(stai_network *network, const stai_run_mode mode)
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_train(stai_network *network, const stai_run_mode mode)
+stai_return_code stai_reader_train(stai_network *network, const stai_run_mode mode)
 {
   LL_ATON_LIB_UNUSED(mode);
 
@@ -426,46 +426,46 @@ stai_return_code stai_oku_train(stai_network *network, const stai_run_mode mode)
 /*****************************************************************************/
 /*  Getters APIs  */
 STAI_API_ENTRY
-stai_return_code stai_oku_get_inputs(stai_network *network, stai_ptr *inputs, stai_size *n_inputs)
+stai_return_code stai_reader_get_inputs(stai_network *network, stai_ptr *inputs, stai_size *n_inputs)
 {
-  return __ll_aton_stai_oku_get_inputs_or_weights(network, inputs, n_inputs, true);
+  return __ll_aton_stai_reader_get_inputs_or_weights(network, inputs, n_inputs, true);
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_get_weights(stai_network *network, stai_ptr *weights, stai_size *n_weights)
+stai_return_code stai_reader_get_weights(stai_network *network, stai_ptr *weights, stai_size *n_weights)
 {
-  return __ll_aton_stai_oku_get_inputs_or_weights(network, weights, n_weights, false);
+  return __ll_aton_stai_reader_get_inputs_or_weights(network, weights, n_weights, false);
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_get_outputs(stai_network *network, stai_ptr *outputs, stai_size *n_outputs)
+stai_return_code stai_reader_get_outputs(stai_network *network, stai_ptr *outputs, stai_size *n_outputs)
 {
-  return __ll_aton_stai_oku_get_outputs_or_activations(network, outputs, n_outputs, true);
+  return __ll_aton_stai_reader_get_outputs_or_activations(network, outputs, n_outputs, true);
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_get_activations(stai_network *network, stai_ptr *activations,
+stai_return_code stai_reader_get_activations(stai_network *network, stai_ptr *activations,
                                                             stai_size *n_activations)
 {
-  return __ll_aton_stai_oku_get_outputs_or_activations(network, activations, n_activations, false);
+  return __ll_aton_stai_reader_get_outputs_or_activations(network, activations, n_activations, false);
 }
 
-static const stai_network_info __stai_oku_network_info;
+static const stai_network_info __stai_reader_network_info;
 STAI_API_ENTRY
-stai_return_code stai_oku_get_info(stai_network *network, stai_network_info *info)
+stai_return_code stai_reader_get_info(stai_network *network, stai_network_info *info)
 {
   /* check context & network interface handle */
   __LL_ATON_STAI_ACQUIRE_INTERFACE(nn_i_ptr, network);
   __LL_ATON_STAI_CHECK_NETWORK_INTERFACE(nn_i_ptr, (_stai_aton_context *)network);
 
   // Copy of network info struct
-  *info = __stai_oku_network_info;
+  *info = __stai_reader_network_info;
 
   return STAI_SUCCESS;
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_get_states(stai_network *network, stai_ptr *states, stai_size *n_states)
+stai_return_code stai_reader_get_states(stai_network *network, stai_ptr *states, stai_size *n_states)
 {
   LL_ATON_LIB_UNUSED(states);
 
@@ -478,7 +478,7 @@ stai_return_code stai_oku_get_states(stai_network *network, stai_ptr *states, st
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_get_error(stai_network *network)
+stai_return_code stai_reader_get_error(stai_network *network)
 {
   __LL_ATON_STAI_ACQUIRE_INTERFACE(nn_i_ptr, network);
   __LL_ATON_STAI_CHECK_NETWORK_INTERFACE(nn_i_ptr, (_stai_aton_context *)network);
@@ -491,35 +491,35 @@ stai_return_code stai_oku_get_error(stai_network *network)
 /*****************************************************************************/
 /*  Setters APIs  */
 STAI_API_ENTRY
-stai_return_code stai_oku_set_inputs(stai_network *network, const stai_ptr *inputs,
+stai_return_code stai_reader_set_inputs(stai_network *network, const stai_ptr *inputs,
                                                        const stai_size n_inputs)
 {
-  return __ll_aton_stai_oku_set_inputs_or_weights(network, inputs, n_inputs, true);
+  return __ll_aton_stai_reader_set_inputs_or_weights(network, inputs, n_inputs, true);
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_set_weights(stai_network *network, const stai_ptr *weights,
+stai_return_code stai_reader_set_weights(stai_network *network, const stai_ptr *weights,
                                                         const stai_size n_weights)
 {
-  return __ll_aton_stai_oku_set_inputs_or_weights(network, weights, n_weights, false);
+  return __ll_aton_stai_reader_set_inputs_or_weights(network, weights, n_weights, false);
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_set_outputs(stai_network *network, const stai_ptr *outputs,
+stai_return_code stai_reader_set_outputs(stai_network *network, const stai_ptr *outputs,
                                                         const stai_size n_outputs)
 {
-  return __ll_aton_stai_oku_set_outputs_or_activations(network, outputs, n_outputs, true);
+  return __ll_aton_stai_reader_set_outputs_or_activations(network, outputs, n_outputs, true);
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_set_activations(stai_network *network, const stai_ptr *activations,
+stai_return_code stai_reader_set_activations(stai_network *network, const stai_ptr *activations,
                                                             const stai_size n_activations)
 {
-  return __ll_aton_stai_oku_set_outputs_or_activations(network, activations, n_activations, false);
+  return __ll_aton_stai_reader_set_outputs_or_activations(network, activations, n_activations, false);
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_set_states(stai_network *network, const stai_ptr *states,
+stai_return_code stai_reader_set_states(stai_network *network, const stai_ptr *states,
                                                        const stai_size n_states)
 {
   LL_ATON_LIB_UNUSED(states);
@@ -535,7 +535,7 @@ stai_return_code stai_oku_set_states(stai_network *network, const stai_ptr *stat
 }
 
 STAI_API_ENTRY
-stai_return_code stai_oku_set_callback(stai_network *network, const stai_event_cb cb, void *cb_cookie)
+stai_return_code stai_reader_set_callback(stai_network *network, const stai_event_cb cb, void *cb_cookie)
 {
   if (network == NULL)
   {
@@ -545,7 +545,7 @@ stai_return_code stai_oku_set_callback(stai_network *network, const stai_event_c
   _stai_aton_context *nn_ctx = (_stai_aton_context *)network;
 
   if ((nn_ctx->network_instance.network != NULL) &&
-      (nn_ctx->network_instance.network != &NN_Interface_oku))
+      (nn_ctx->network_instance.network != &NN_Interface_reader))
   {
     __LL_ATON_STAI_SET_1ST_CTX_ERROR_AND_RETURN(nn_ctx, STAI_ERROR_NETWORK_INVALID_CONTEXT_HANDLE);
   }
@@ -562,7 +562,7 @@ stai_return_code stai_oku_set_callback(stai_network *network, const stai_event_c
 /***************************************************************************/
 /*  Extended ATON Target Specific APIs  */
 STAI_API_ENTRY
-stai_return_code stai_ext_oku_run_continue(stai_network *network)
+stai_return_code stai_ext_reader_run_continue(stai_network *network)
 {
   _stai_aton_context *nn_ctx = (_stai_aton_context *)network;
   if (nn_ctx == NULL)
@@ -583,7 +583,7 @@ stai_return_code stai_ext_oku_run_continue(stai_network *network)
 }
 
 STAI_API_ENTRY
-stai_return_code stai_ext_oku_get_nn_run_status(stai_network *network)
+stai_return_code stai_ext_reader_get_nn_run_status(stai_network *network)
 {
   /* check context & network interface handle */
   __LL_ATON_STAI_ACQUIRE_INTERFACE(nn_i_ptr, network);
@@ -599,7 +599,7 @@ stai_return_code stai_ext_oku_get_nn_run_status(stai_network *network)
 }
 
 STAI_API_ENTRY
-stai_return_code stai_ext_oku_new_inference(stai_network *network)
+stai_return_code stai_ext_reader_new_inference(stai_network *network)
 {
   return __ll_aton_stai_reset(network);
 }
@@ -607,290 +607,290 @@ stai_return_code stai_ext_oku_new_inference(stai_network *network)
 // clang-format off
 /***************************************************************************/
 /*  Auto-generated network information structure  */
-static const stai_network_info __stai_oku_network_info = {
+static const stai_network_info __stai_reader_network_info = {
     // Still missing fields are:
-    // - `.model_signature = STAI_OKU_SIGNATURE`,     // TODO: generate this macro in `*.h` file
-    // - `.c_model_signature = STAI_OKU_C_SIGNATURE`, // TODO: generate this macro in `*.h` file
+    // - `.model_signature = STAI_READER_SIGNATURE`,     // TODO: generate this macro in `*.h` file
+    // - `.c_model_signature = STAI_READER_C_SIGNATURE`, // TODO: generate this macro in `*.h` file
     // - `.n_macc =` ???,
 
-    .c_model_name = STAI_OKU_C_MODEL_NAME,
+    .c_model_name = STAI_READER_C_MODEL_NAME,
     .c_compile_datetime = __DATE__ " " __TIME__,
 
     .runtime_version = STAI_INIT_VERSION(LL_ATON_VERSION_MAJOR, LL_ATON_VERSION_MINOR, LL_ATON_VERSION_MICRO),
     .tool_version = STAI_INIT_VERSION(STAI_TOOLS_VERSION_MAJOR, STAI_TOOLS_VERSION_MINOR, STAI_TOOLS_VERSION_MICRO),
     .api_version = STAI_INIT_VERSION(STAI_API_VERSION_MAJOR, STAI_API_VERSION_MINOR, STAI_API_VERSION_MICRO),
 
-    .flags = STAI_OKU_FLAGS,
+    .flags = STAI_READER_FLAGS,
 
-    .n_inputs = STAI_OKU_IN_NUM, 
-    .n_outputs = STAI_OKU_OUT_NUM,
-    .n_activations = STAI_OKU_ACTIVATIONS_NUM, 
-    .n_weights = STAI_OKU_WEIGHTS_NUM,
-    .n_states = STAI_OKU_STATES_NUM,
+    .n_inputs = STAI_READER_IN_NUM, 
+    .n_outputs = STAI_READER_OUT_NUM,
+    .n_activations = STAI_READER_ACTIVATIONS_NUM, 
+    .n_weights = STAI_READER_WEIGHTS_NUM,
+    .n_states = STAI_READER_STATES_NUM,
 
-    .c_model_datetime = "2026-12-26 00:13:05",
+    .c_model_datetime = "2026-12-26 00:57:51",
 
     .n_nodes = 46,
 
-    .inputs = (stai_tensor[STAI_OKU_IN_NUM]) {
+    .inputs = (stai_tensor[STAI_READER_IN_NUM]) {
       STAI_INIT_TENSOR(
-        STAI_OKU_IN_1_NAME,
-        STAI_OKU_IN_1_FLAGS,
-        STAI_OKU_IN_1_FORMAT,
-        STAI_OKU_IN_1_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_IN_1_RANK, STAI_OKU_IN_1_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_IN_1_SCALE_OFFSET_NUM, STAI_OKU_IN_1_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_IN_1_SCALE_OFFSET_NUM, STAI_OKU_IN_1_OFFSETS)
+        STAI_READER_IN_1_NAME,
+        STAI_READER_IN_1_FLAGS,
+        STAI_READER_IN_1_FORMAT,
+        STAI_READER_IN_1_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_IN_1_RANK, STAI_READER_IN_1_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_IN_1_SCALE_OFFSET_NUM, STAI_READER_IN_1_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_IN_1_SCALE_OFFSET_NUM, STAI_READER_IN_1_OFFSETS)
         ),
     },
-    .outputs = (stai_tensor[STAI_OKU_OUT_NUM]) {
+    .outputs = (stai_tensor[STAI_READER_OUT_NUM]) {
       STAI_INIT_TENSOR(
-        STAI_OKU_OUT_1_NAME,
-        STAI_OKU_OUT_1_FLAGS,
-        STAI_OKU_OUT_1_FORMAT,
-        STAI_OKU_OUT_1_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_OUT_1_RANK, STAI_OKU_OUT_1_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_OUT_1_SCALE_OFFSET_NUM, STAI_OKU_OUT_1_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_OUT_1_SCALE_OFFSET_NUM, STAI_OKU_OUT_1_OFFSETS)
+        STAI_READER_OUT_1_NAME,
+        STAI_READER_OUT_1_FLAGS,
+        STAI_READER_OUT_1_FORMAT,
+        STAI_READER_OUT_1_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_OUT_1_RANK, STAI_READER_OUT_1_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_OUT_1_SCALE_OFFSET_NUM, STAI_READER_OUT_1_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_OUT_1_SCALE_OFFSET_NUM, STAI_READER_OUT_1_OFFSETS)
         ),
     },
-    .activations = (stai_tensor[STAI_OKU_ACTIVATIONS_NUM]) {
+    .activations = (stai_tensor[STAI_READER_ACTIVATIONS_NUM]) {
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_1_NAME,
-        STAI_OKU_ACTIVATIONS_1_FLAGS,
-        STAI_OKU_ACTIVATIONS_1_FORMAT,
-        STAI_OKU_ACTIVATIONS_1_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_1_RANK, STAI_OKU_ACTIVATIONS_1_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_1_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_1_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_1_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_1_OFFSETS)
+        STAI_READER_ACTIVATIONS_1_NAME,
+        STAI_READER_ACTIVATIONS_1_FLAGS,
+        STAI_READER_ACTIVATIONS_1_FORMAT,
+        STAI_READER_ACTIVATIONS_1_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_1_RANK, STAI_READER_ACTIVATIONS_1_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_1_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_1_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_1_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_1_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_2_NAME,
-        STAI_OKU_ACTIVATIONS_2_FLAGS,
-        STAI_OKU_ACTIVATIONS_2_FORMAT,
-        STAI_OKU_ACTIVATIONS_2_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_2_RANK, STAI_OKU_ACTIVATIONS_2_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_2_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_2_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_2_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_2_OFFSETS)
+        STAI_READER_ACTIVATIONS_2_NAME,
+        STAI_READER_ACTIVATIONS_2_FLAGS,
+        STAI_READER_ACTIVATIONS_2_FORMAT,
+        STAI_READER_ACTIVATIONS_2_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_2_RANK, STAI_READER_ACTIVATIONS_2_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_2_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_2_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_2_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_2_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_3_NAME,
-        STAI_OKU_ACTIVATIONS_3_FLAGS,
-        STAI_OKU_ACTIVATIONS_3_FORMAT,
-        STAI_OKU_ACTIVATIONS_3_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_3_RANK, STAI_OKU_ACTIVATIONS_3_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_3_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_3_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_3_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_3_OFFSETS)
+        STAI_READER_ACTIVATIONS_3_NAME,
+        STAI_READER_ACTIVATIONS_3_FLAGS,
+        STAI_READER_ACTIVATIONS_3_FORMAT,
+        STAI_READER_ACTIVATIONS_3_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_3_RANK, STAI_READER_ACTIVATIONS_3_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_3_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_3_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_3_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_3_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_4_NAME,
-        STAI_OKU_ACTIVATIONS_4_FLAGS,
-        STAI_OKU_ACTIVATIONS_4_FORMAT,
-        STAI_OKU_ACTIVATIONS_4_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_4_RANK, STAI_OKU_ACTIVATIONS_4_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_4_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_4_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_4_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_4_OFFSETS)
+        STAI_READER_ACTIVATIONS_4_NAME,
+        STAI_READER_ACTIVATIONS_4_FLAGS,
+        STAI_READER_ACTIVATIONS_4_FORMAT,
+        STAI_READER_ACTIVATIONS_4_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_4_RANK, STAI_READER_ACTIVATIONS_4_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_4_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_4_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_4_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_4_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_5_NAME,
-        STAI_OKU_ACTIVATIONS_5_FLAGS,
-        STAI_OKU_ACTIVATIONS_5_FORMAT,
-        STAI_OKU_ACTIVATIONS_5_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_5_RANK, STAI_OKU_ACTIVATIONS_5_SHAPE),
+        STAI_READER_ACTIVATIONS_5_NAME,
+        STAI_READER_ACTIVATIONS_5_FLAGS,
+        STAI_READER_ACTIVATIONS_5_FORMAT,
+        STAI_READER_ACTIVATIONS_5_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_5_RANK, STAI_READER_ACTIVATIONS_5_SHAPE),
         STAI_EMPTY_ARRAY(),
         STAI_EMPTY_ARRAY()
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_6_NAME,
-        STAI_OKU_ACTIVATIONS_6_FLAGS,
-        STAI_OKU_ACTIVATIONS_6_FORMAT,
-        STAI_OKU_ACTIVATIONS_6_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_6_RANK, STAI_OKU_ACTIVATIONS_6_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_6_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_6_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_6_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_6_OFFSETS)
+        STAI_READER_ACTIVATIONS_6_NAME,
+        STAI_READER_ACTIVATIONS_6_FLAGS,
+        STAI_READER_ACTIVATIONS_6_FORMAT,
+        STAI_READER_ACTIVATIONS_6_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_6_RANK, STAI_READER_ACTIVATIONS_6_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_6_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_6_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_6_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_6_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_7_NAME,
-        STAI_OKU_ACTIVATIONS_7_FLAGS,
-        STAI_OKU_ACTIVATIONS_7_FORMAT,
-        STAI_OKU_ACTIVATIONS_7_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_7_RANK, STAI_OKU_ACTIVATIONS_7_SHAPE),
+        STAI_READER_ACTIVATIONS_7_NAME,
+        STAI_READER_ACTIVATIONS_7_FLAGS,
+        STAI_READER_ACTIVATIONS_7_FORMAT,
+        STAI_READER_ACTIVATIONS_7_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_7_RANK, STAI_READER_ACTIVATIONS_7_SHAPE),
         STAI_EMPTY_ARRAY(),
         STAI_EMPTY_ARRAY()
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_8_NAME,
-        STAI_OKU_ACTIVATIONS_8_FLAGS,
-        STAI_OKU_ACTIVATIONS_8_FORMAT,
-        STAI_OKU_ACTIVATIONS_8_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_8_RANK, STAI_OKU_ACTIVATIONS_8_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_8_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_8_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_8_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_8_OFFSETS)
+        STAI_READER_ACTIVATIONS_8_NAME,
+        STAI_READER_ACTIVATIONS_8_FLAGS,
+        STAI_READER_ACTIVATIONS_8_FORMAT,
+        STAI_READER_ACTIVATIONS_8_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_8_RANK, STAI_READER_ACTIVATIONS_8_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_8_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_8_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_8_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_8_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_9_NAME,
-        STAI_OKU_ACTIVATIONS_9_FLAGS,
-        STAI_OKU_ACTIVATIONS_9_FORMAT,
-        STAI_OKU_ACTIVATIONS_9_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_9_RANK, STAI_OKU_ACTIVATIONS_9_SHAPE),
+        STAI_READER_ACTIVATIONS_9_NAME,
+        STAI_READER_ACTIVATIONS_9_FLAGS,
+        STAI_READER_ACTIVATIONS_9_FORMAT,
+        STAI_READER_ACTIVATIONS_9_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_9_RANK, STAI_READER_ACTIVATIONS_9_SHAPE),
         STAI_EMPTY_ARRAY(),
         STAI_EMPTY_ARRAY()
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_10_NAME,
-        STAI_OKU_ACTIVATIONS_10_FLAGS,
-        STAI_OKU_ACTIVATIONS_10_FORMAT,
-        STAI_OKU_ACTIVATIONS_10_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_10_RANK, STAI_OKU_ACTIVATIONS_10_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_10_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_10_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_10_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_10_OFFSETS)
+        STAI_READER_ACTIVATIONS_10_NAME,
+        STAI_READER_ACTIVATIONS_10_FLAGS,
+        STAI_READER_ACTIVATIONS_10_FORMAT,
+        STAI_READER_ACTIVATIONS_10_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_10_RANK, STAI_READER_ACTIVATIONS_10_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_10_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_10_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_10_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_10_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_11_NAME,
-        STAI_OKU_ACTIVATIONS_11_FLAGS,
-        STAI_OKU_ACTIVATIONS_11_FORMAT,
-        STAI_OKU_ACTIVATIONS_11_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_11_RANK, STAI_OKU_ACTIVATIONS_11_SHAPE),
+        STAI_READER_ACTIVATIONS_11_NAME,
+        STAI_READER_ACTIVATIONS_11_FLAGS,
+        STAI_READER_ACTIVATIONS_11_FORMAT,
+        STAI_READER_ACTIVATIONS_11_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_11_RANK, STAI_READER_ACTIVATIONS_11_SHAPE),
         STAI_EMPTY_ARRAY(),
         STAI_EMPTY_ARRAY()
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_12_NAME,
-        STAI_OKU_ACTIVATIONS_12_FLAGS,
-        STAI_OKU_ACTIVATIONS_12_FORMAT,
-        STAI_OKU_ACTIVATIONS_12_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_12_RANK, STAI_OKU_ACTIVATIONS_12_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_12_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_12_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_12_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_12_OFFSETS)
+        STAI_READER_ACTIVATIONS_12_NAME,
+        STAI_READER_ACTIVATIONS_12_FLAGS,
+        STAI_READER_ACTIVATIONS_12_FORMAT,
+        STAI_READER_ACTIVATIONS_12_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_12_RANK, STAI_READER_ACTIVATIONS_12_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_12_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_12_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_12_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_12_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_13_NAME,
-        STAI_OKU_ACTIVATIONS_13_FLAGS,
-        STAI_OKU_ACTIVATIONS_13_FORMAT,
-        STAI_OKU_ACTIVATIONS_13_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_13_RANK, STAI_OKU_ACTIVATIONS_13_SHAPE),
+        STAI_READER_ACTIVATIONS_13_NAME,
+        STAI_READER_ACTIVATIONS_13_FLAGS,
+        STAI_READER_ACTIVATIONS_13_FORMAT,
+        STAI_READER_ACTIVATIONS_13_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_13_RANK, STAI_READER_ACTIVATIONS_13_SHAPE),
         STAI_EMPTY_ARRAY(),
         STAI_EMPTY_ARRAY()
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_14_NAME,
-        STAI_OKU_ACTIVATIONS_14_FLAGS,
-        STAI_OKU_ACTIVATIONS_14_FORMAT,
-        STAI_OKU_ACTIVATIONS_14_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_14_RANK, STAI_OKU_ACTIVATIONS_14_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_14_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_14_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_14_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_14_OFFSETS)
+        STAI_READER_ACTIVATIONS_14_NAME,
+        STAI_READER_ACTIVATIONS_14_FLAGS,
+        STAI_READER_ACTIVATIONS_14_FORMAT,
+        STAI_READER_ACTIVATIONS_14_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_14_RANK, STAI_READER_ACTIVATIONS_14_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_14_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_14_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_14_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_14_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_15_NAME,
-        STAI_OKU_ACTIVATIONS_15_FLAGS,
-        STAI_OKU_ACTIVATIONS_15_FORMAT,
-        STAI_OKU_ACTIVATIONS_15_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_15_RANK, STAI_OKU_ACTIVATIONS_15_SHAPE),
+        STAI_READER_ACTIVATIONS_15_NAME,
+        STAI_READER_ACTIVATIONS_15_FLAGS,
+        STAI_READER_ACTIVATIONS_15_FORMAT,
+        STAI_READER_ACTIVATIONS_15_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_15_RANK, STAI_READER_ACTIVATIONS_15_SHAPE),
         STAI_EMPTY_ARRAY(),
         STAI_EMPTY_ARRAY()
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_16_NAME,
-        STAI_OKU_ACTIVATIONS_16_FLAGS,
-        STAI_OKU_ACTIVATIONS_16_FORMAT,
-        STAI_OKU_ACTIVATIONS_16_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_16_RANK, STAI_OKU_ACTIVATIONS_16_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_16_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_16_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_16_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_16_OFFSETS)
+        STAI_READER_ACTIVATIONS_16_NAME,
+        STAI_READER_ACTIVATIONS_16_FLAGS,
+        STAI_READER_ACTIVATIONS_16_FORMAT,
+        STAI_READER_ACTIVATIONS_16_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_16_RANK, STAI_READER_ACTIVATIONS_16_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_16_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_16_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_16_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_16_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_ACTIVATIONS_17_NAME,
-        STAI_OKU_ACTIVATIONS_17_FLAGS,
-        STAI_OKU_ACTIVATIONS_17_FORMAT,
-        STAI_OKU_ACTIVATIONS_17_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_ACTIVATIONS_17_RANK, STAI_OKU_ACTIVATIONS_17_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_ACTIVATIONS_17_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_17_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_ACTIVATIONS_17_SCALE_OFFSET_NUM, STAI_OKU_ACTIVATIONS_17_OFFSETS)
+        STAI_READER_ACTIVATIONS_17_NAME,
+        STAI_READER_ACTIVATIONS_17_FLAGS,
+        STAI_READER_ACTIVATIONS_17_FORMAT,
+        STAI_READER_ACTIVATIONS_17_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_ACTIVATIONS_17_RANK, STAI_READER_ACTIVATIONS_17_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_ACTIVATIONS_17_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_17_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_ACTIVATIONS_17_SCALE_OFFSET_NUM, STAI_READER_ACTIVATIONS_17_OFFSETS)
         ),
     },
 #if LL_ATON_DBG_BUFFER_INFO_EXCLUDED == 0
-    .weights = (stai_tensor[STAI_OKU_WEIGHTS_NUM]) {
+    .weights = (stai_tensor[STAI_READER_WEIGHTS_NUM]) {
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_1_NAME,
-        STAI_OKU_WEIGHTS_1_FLAGS,
-        STAI_OKU_WEIGHTS_1_FORMAT,
-        STAI_OKU_WEIGHTS_1_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_1_RANK, STAI_OKU_WEIGHTS_1_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_1_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_1_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_1_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_1_OFFSETS)
+        STAI_READER_WEIGHTS_1_NAME,
+        STAI_READER_WEIGHTS_1_FLAGS,
+        STAI_READER_WEIGHTS_1_FORMAT,
+        STAI_READER_WEIGHTS_1_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_1_RANK, STAI_READER_WEIGHTS_1_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_1_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_1_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_1_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_1_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_2_NAME,
-        STAI_OKU_WEIGHTS_2_FLAGS,
-        STAI_OKU_WEIGHTS_2_FORMAT,
-        STAI_OKU_WEIGHTS_2_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_2_RANK, STAI_OKU_WEIGHTS_2_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_2_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_2_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_2_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_2_OFFSETS)
+        STAI_READER_WEIGHTS_2_NAME,
+        STAI_READER_WEIGHTS_2_FLAGS,
+        STAI_READER_WEIGHTS_2_FORMAT,
+        STAI_READER_WEIGHTS_2_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_2_RANK, STAI_READER_WEIGHTS_2_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_2_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_2_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_2_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_2_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_3_NAME,
-        STAI_OKU_WEIGHTS_3_FLAGS,
-        STAI_OKU_WEIGHTS_3_FORMAT,
-        STAI_OKU_WEIGHTS_3_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_3_RANK, STAI_OKU_WEIGHTS_3_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_3_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_3_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_3_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_3_OFFSETS)
+        STAI_READER_WEIGHTS_3_NAME,
+        STAI_READER_WEIGHTS_3_FLAGS,
+        STAI_READER_WEIGHTS_3_FORMAT,
+        STAI_READER_WEIGHTS_3_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_3_RANK, STAI_READER_WEIGHTS_3_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_3_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_3_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_3_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_3_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_4_NAME,
-        STAI_OKU_WEIGHTS_4_FLAGS,
-        STAI_OKU_WEIGHTS_4_FORMAT,
-        STAI_OKU_WEIGHTS_4_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_4_RANK, STAI_OKU_WEIGHTS_4_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_4_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_4_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_4_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_4_OFFSETS)
+        STAI_READER_WEIGHTS_4_NAME,
+        STAI_READER_WEIGHTS_4_FLAGS,
+        STAI_READER_WEIGHTS_4_FORMAT,
+        STAI_READER_WEIGHTS_4_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_4_RANK, STAI_READER_WEIGHTS_4_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_4_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_4_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_4_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_4_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_5_NAME,
-        STAI_OKU_WEIGHTS_5_FLAGS,
-        STAI_OKU_WEIGHTS_5_FORMAT,
-        STAI_OKU_WEIGHTS_5_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_5_RANK, STAI_OKU_WEIGHTS_5_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_5_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_5_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_5_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_5_OFFSETS)
+        STAI_READER_WEIGHTS_5_NAME,
+        STAI_READER_WEIGHTS_5_FLAGS,
+        STAI_READER_WEIGHTS_5_FORMAT,
+        STAI_READER_WEIGHTS_5_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_5_RANK, STAI_READER_WEIGHTS_5_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_5_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_5_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_5_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_5_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_6_NAME,
-        STAI_OKU_WEIGHTS_6_FLAGS,
-        STAI_OKU_WEIGHTS_6_FORMAT,
-        STAI_OKU_WEIGHTS_6_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_6_RANK, STAI_OKU_WEIGHTS_6_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_6_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_6_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_6_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_6_OFFSETS)
+        STAI_READER_WEIGHTS_6_NAME,
+        STAI_READER_WEIGHTS_6_FLAGS,
+        STAI_READER_WEIGHTS_6_FORMAT,
+        STAI_READER_WEIGHTS_6_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_6_RANK, STAI_READER_WEIGHTS_6_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_6_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_6_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_6_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_6_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_7_NAME,
-        STAI_OKU_WEIGHTS_7_FLAGS,
-        STAI_OKU_WEIGHTS_7_FORMAT,
-        STAI_OKU_WEIGHTS_7_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_7_RANK, STAI_OKU_WEIGHTS_7_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_7_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_7_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_7_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_7_OFFSETS)
+        STAI_READER_WEIGHTS_7_NAME,
+        STAI_READER_WEIGHTS_7_FLAGS,
+        STAI_READER_WEIGHTS_7_FORMAT,
+        STAI_READER_WEIGHTS_7_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_7_RANK, STAI_READER_WEIGHTS_7_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_7_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_7_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_7_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_7_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_8_NAME,
-        STAI_OKU_WEIGHTS_8_FLAGS,
-        STAI_OKU_WEIGHTS_8_FORMAT,
-        STAI_OKU_WEIGHTS_8_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_8_RANK, STAI_OKU_WEIGHTS_8_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_8_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_8_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_8_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_8_OFFSETS)
+        STAI_READER_WEIGHTS_8_NAME,
+        STAI_READER_WEIGHTS_8_FLAGS,
+        STAI_READER_WEIGHTS_8_FORMAT,
+        STAI_READER_WEIGHTS_8_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_8_RANK, STAI_READER_WEIGHTS_8_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_8_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_8_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_8_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_8_OFFSETS)
         ),
       STAI_INIT_TENSOR(
-        STAI_OKU_WEIGHTS_9_NAME,
-        STAI_OKU_WEIGHTS_9_FLAGS,
-        STAI_OKU_WEIGHTS_9_FORMAT,
-        STAI_OKU_WEIGHTS_9_SIZE_BYTES,
-        STAI_DECLARE_ARRAY(int32_t, STAI_OKU_WEIGHTS_9_RANK, STAI_OKU_WEIGHTS_9_SHAPE),
-        STAI_DECLARE_ARRAY(float, STAI_OKU_WEIGHTS_9_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_9_SCALES),
-        STAI_DECLARE_ARRAY(int16_t, STAI_OKU_WEIGHTS_9_SCALE_OFFSET_NUM, STAI_OKU_WEIGHTS_9_OFFSETS)
+        STAI_READER_WEIGHTS_9_NAME,
+        STAI_READER_WEIGHTS_9_FLAGS,
+        STAI_READER_WEIGHTS_9_FORMAT,
+        STAI_READER_WEIGHTS_9_SIZE_BYTES,
+        STAI_DECLARE_ARRAY(int32_t, STAI_READER_WEIGHTS_9_RANK, STAI_READER_WEIGHTS_9_SHAPE),
+        STAI_DECLARE_ARRAY(float, STAI_READER_WEIGHTS_9_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_9_SCALES),
+        STAI_DECLARE_ARRAY(int16_t, STAI_READER_WEIGHTS_9_SCALE_OFFSET_NUM, STAI_READER_WEIGHTS_9_OFFSETS)
         ),
     },
 #endif // LL_ATON_DBG_BUFFER_INFO_EXCLUDED == 0

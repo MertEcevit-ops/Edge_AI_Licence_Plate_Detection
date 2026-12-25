@@ -57,7 +57,7 @@ def main():
     ap.add_argument('out', type=Path); ap.add_argument('-n', type=int, default=200)
     a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     m = YOLO(a.pt).model.float().eval().fuse()
-    fp, prep, q = a.out / 'plaka_float.onnx', a.out / 'prep.onnx', a.out / 'plaka_int8.onnx'
+    fp, prep, q = a.out / 'detector_float.onnx', a.out / 'prep.onnx', a.out / 'detector_int8.onnx'
     torch.onnx.export(Raw(m).eval(), torch.zeros(1, 3, H, W), str(fp), opset_version=13, dynamo=False,
                       input_names=['image'], output_names=NAMES)
     quant_pre_process(str(fp), str(prep))

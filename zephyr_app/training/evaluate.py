@@ -81,6 +81,27 @@ def view(img, boxes):
         out.append(np.clip(v, 0, 1) if inside > .6 else None)
     return c, out
 
+def turn(c, boxes, tilt):
+    """Turns the whole photo, as a tilted camera would. Returns it and the plate centers (0..1)."""
+    h, w = c.shape[:2]; M = cv2.getRotationMatrix2D((w / 2, h / 2), tilt, 1)
+    p = [M @ [(b[0] + b[2]) / 2 * w, (b[1] + b[3]) / 2 * h, 1] for b in boxes]
+    return (cv2.warpAffine(c, M, (w, h), borderMode=cv2.BORDER_REFLECT) if tilt else c), [(x / w, y / h) for x, y in p]
+
+def screen_image(c):
+    """The 800x480 RGB565 image of the camera hardware."""
+    s = cv2.resize(c, (SW, SH), interpolation=cv2.INTER_AREA if c.shape[1] > SW else cv2.INTER_LINEAR).astype(np.uint16)
+    return np.ascontiguousarray(((s[..., 2] >> 3) << 11) | ((s[..., 1] >> 2) << 5) | (s[..., 0] >> 3))
+
+def read(L, net, s, d):
+    """Reads one found plate exactly as src/main.c does. Returns the text and whether the board would accept it."""
+    x0, y0, x1, y1 = np.array(d[:4]) * SW / NW; mx, my = (x1 - x0) * .03, (y1 - y0) * .08
+    grey = np.zeros((32, 160), np.uint8)
+    L.image_crop_grey(C.byref(Image(s.ctypes.data, SW, SH)), x0 - mx, y0 - my, x1 + mx, y1 + my, grey.ctypes.data, 160, 32)
+    (o, q), = net(grey[None, None].astype(np.float32) / 255)
+    if q is None: q = (float(np.abs(o).max() / 127), 0); o = np.ascontiguousarray(np.round(o / q[0]).astype(np.int8))
+    buf = C.create_string_buffer(12); conf = L.plate_text_decode(C.byref(QMap(o.ctypes.data, *q)), 40, buf)
+    return buf.value.decode(), conf >= .8 and bool(L.plate_text_valid(buf))
+
 def ap(dets, gts, thr):
     """dets: list of (image, box+score); gts: {image: [boxes]}. All-point interpolated AP."""
     used = {k: [False] * len(v) for k, v in gts.items()}; tp = []
@@ -110,7 +131,7 @@ def main():
     net_in = lambda c: cv2.cvtColor(cv2.resize(c, (NW, NH), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB).transpose(2, 0, 1)[None].astype(np.float32) / 255
     res = {}
     for name in ('float', 'int8'):
-        net = Net(a.models / f'plaka_{name}.onnx'); D = {}
+        net = Net(a.models / f'detector_{name}.onnx'); D = {}
         for k, c, _ in items: D[k] = detect(L, net(net_in(c)), .01)
         fp = sum(len(detect(L, net(net_in(c)), a.thr)) > 0 for c in neg)
         for part, keep in (('all', lambda t: True), ('new cars', lambda t: t and t not in seen)):
@@ -120,28 +141,23 @@ def main():
             n = sum(map(len, G.values())); shown = sum(d[4] >= a.thr for _, d in dl)
             res[f'{name} {part}'] = dict(plates=n, mAP50=ap(dl, G, .5), mAP50_95=float(np.mean([ap(dl, G, t) for t in np.arange(.5, .96, .05)])), recall=hit / n, precision=hit / max(shown, 1))
         res[f'{name} photos without plate'] = dict(photos=len(neg), false_alarm=fp)
-        if name == 'int8': D8 = D
     if a.reader:
-        for name in ('float', 'int8'):
-            net = Net(a.reader / f'oku_{name}.onnx'); ok = rejected = wrong = n = 0; bad = []
-            for k, c, g in items:
-                s = cv2.resize(c, (SW, SH), interpolation=cv2.INTER_AREA if c.shape[1] > SW else cv2.INTER_LINEAR).astype(np.uint16)
-                s = np.ascontiguousarray(((s[..., 2] >> 3) << 11) | ((s[..., 1] >> 2) << 5) | (s[..., 0] >> 3))
-                im = Image(s.ctypes.data, SW, SH)
-                for b, t in g:
-                    if not t or (b[2] - b[0]) * SW < 56: continue
-                    n += 1; gb = b * [NW, NH, NW, NH]; d = [d for d in D8[k] if d[4] >= a.thr and iou_(d, gb) >= .5]
-                    if not d: rejected += 1; bad.append(f'{t}->(not found)'); continue
-                    x0, y0, x1, y1 = np.array(d[0][:4]) * SW / NW; mx, my = (x1 - x0) * .03, (y1 - y0) * .08
-                    grey = np.zeros((32, 160), np.uint8); L.image_crop_grey(C.byref(im), x0 - mx, y0 - my, x1 + mx, y1 + my, grey.ctypes.data, 160, 32)
-                    (o, q), = net(grey[None, None].astype(np.float32) / 255)
-                    if q is None: q = (float(np.abs(o).max() / 127), 0); o = np.ascontiguousarray(np.round(o / q[0]).astype(np.int8))
-                    buf = C.create_string_buffer(12); conf = L.plate_text_decode(C.byref(QMap(o.ctypes.data, *q)), 40, buf); r = buf.value.decode()
-                    if r == t: ok += 1
-                    else: bad.append(f'{t}->{r} {conf:.2f}')
-                    if conf < .8 or not L.plate_text_valid(buf): rejected += 1; ok -= r == t
-                    elif r != t: wrong += 1
-            res[f'{name} reading, one frame'] = dict(plates=n, correct=ok / n, no_answer=rejected / n, wrong=wrong / n); print(name, bad[:14])
+        det8 = Net(a.models / 'detector_int8.onnx')
+        for name, tilts in (('float', (0,)), ('int8', (0, -15, -10, -5, 5, 10, 15))):
+            net = Net(a.reader / f'reader_{name}.onnx')
+            for tilt in tilts:
+                ok = no_answer = wrong = n = 0; bad = []
+                for k, c, g in items:
+                    c, centers = turn(c, [b for b, _ in g], tilt); s = screen_image(c)
+                    D = [d for d in detect(L, det8(net_in(c)), a.thr)]
+                    for (b, t), (cx, cy) in zip(g, centers):
+                        if not t or (b[2] - b[0]) * SW < 56: continue          # no known text, or too small to be read
+                        d = [d for d in D if d[0] < cx * NW < d[2] and d[1] < cy * NH < d[3]]; n += 1
+                        r, sure = read(L, net, s, d[0]) if d else ('(not found)', False)
+                        ok += sure and r == t; wrong += sure and r != t; no_answer += not sure
+                        if r != t: bad.append(f'{t}->{r}')
+                res[f'{name} reading, one frame' + (f', tilt {tilt}' if tilt else '')] = dict(plates=n, correct=ok / n, no_answer=no_answer / n, wrong=wrong / n)
+                print(name, tilt, bad[:8])
     for k, v in res.items(): print(f'{k:28}', '  '.join(f'{x}={y:.4f}' if isinstance(y, float) else f'{x}={y}' for x, y in v.items()))
     if a.json: a.json.write_text(json.dumps(res, indent=1))
 

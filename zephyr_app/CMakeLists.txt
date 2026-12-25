@@ -18,7 +18,7 @@ target_include_directories(app PRIVATE src core model)
 target_sources(app PRIVATE
   src/main.c src/camera.c src/npu.c
   core/detect.c core/plate_text.c core/track.c core/image.c
-  model/plaka.c model/stai_plaka.c model/oku.c model/stai_oku.c)
+  model/detector.c model/stai_detector.c model/reader.c model/stai_reader.c)
 target_sources_ifdef(CONFIG_PLATE_LINK app PRIVATE src/link.c core/packet.c)
 
 target_include_directories(app PRIVATE ${AI}/Inc ${AI}/Npu/ll_aton ${AI}/Npu/Devices/STM32N6xx)
