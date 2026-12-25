@@ -31,7 +31,7 @@ and STM32CubeProgrammer.
 
 ```bash
 mkdir ws && cd ws
-git clone https://github.com/MertEcevit-ops/Edge_AI_Licence_Plate_Detection.git plate-reader
+git clone -b zephyr-npu https://github.com/MertEcevit-ops/Edge_AI_Licence_Plate_Detection.git plate-reader
 python3 -m venv .venv && . .venv/bin/activate && pip install west
 west init -l --mf zephyr_app/west.yml plate-reader && west update
 pip install -r zephyr/scripts/requirements-base.txt
@@ -78,19 +78,19 @@ The detector is cut before the box decoding. Its six raw maps keep separate int8
 <!-- results -->
 | Finding plates | float | int8 |
 |---|---|---|
-| mAP50, new cars (147 plates) | 99.2 % | 95.4 % |
-| mAP50-95, new cars (147 plates) | 78.9 % | 73.9 % |
+| mAP50, new cars (147 plates) | 99.6 % | 96.2 % |
+| mAP50-95, new cars (147 plates) | 80.0 % | 76.3 % |
 | found at threshold 0.45, new cars (147 plates) | 99.3 % | 99.3 % |
-| mAP50, all test photos (186 plates) | 97.1 % | 93.6 % |
-| mAP50-95, all test photos (186 plates) | 77.0 % | 72.6 % |
+| mAP50, all test photos (186 plates) | 98.4 % | 95.2 % |
+| mAP50-95, all test photos (186 plates) | 78.4 % | 74.9 % |
 | found at threshold 0.45, all test photos (186 plates) | 97.3 % | 97.3 % |
-| photos without a plate giving a false alarm | 1 of 500 | 1 of 500 |
+| photos without a plate giving a false alarm | 1 of 500 | 2 of 500 |
 
 | Finding + reading, one single frame (178 plates) | float reader | int8 reader |
 |---|---|---|
-| whole plate correct | 92.1 % | 92.7 % |
-| no answer (not sure enough or impossible text) | 3.4 % | 2.8 % |
-| wrong text | 4.5 % | 4.5 % |
+| whole plate correct | 98.9 % | 98.9 % |
+| no answer (not sure enough or impossible text) | 1.1 % | 1.1 % |
+| wrong text | 0.0 % | 0.0 % |
 
 The board reports a plate only after three equal readings, which should remove part of the wrong ones.
 <!-- /results -->
