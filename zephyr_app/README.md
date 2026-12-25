@@ -11,18 +11,36 @@ camera ─► DCMIPP hardware ─┬─ 480x288 RGB ─► NPU: find plates ─�
         console, encrypted TCP packet ◄─ once per plate
 ```
 
-Read the code in this order: `src/app_config.h` (all numbers), `src/main.c` (the loop above),
-`src/camera.c`, `src/npu.c`, then `core/` (plain C without Zephyr or ST code, tested on the PC).
+## Reading the code
+
+Start with `src/main.c`. It goes from top to bottom in the order in which the program runs, one function per step:
+
+| Step in `main.c` | What happens | Details in |
+|---|---|---|
+| `start_everything()` | display, NPU, camera, watchdog | |
+| 1. `camera_get()` | two images of the same moment | `src/camera.c` |
+| 2. `find_plates()` | detector network, boxes linked over time | `src/npu.c`, `core/detect.c`, `core/track.c` |
+| 3. `read_plates()` | cut the plate, reader network, vote | `core/image.c`, `src/npu.c`, `core/plate_text.c` |
+| 4. `draw_plates()` | boxes and text | `core/image.c`, `core/font.h` |
+| 5. `show()` | camera buffer goes to the display without a copy | |
+| 6. `print_status()` | speed on the console | |
+| `report()`, once per plate | console line, encrypted packet | `src/link.c`, `core/packet.c` |
+
+All numbers that can be changed are in `src/app_config.h`. `core/` is plain C without Zephyr or ST code, so it
+is also tested on the PC, and `training/evaluate.py` uses the same files to measure the networks.
 
 ## State
 
 | | |
 |---|---|
-| Networks trained, quantized to int8, compiled for the NPU | done |
-| Accuracy of the int8 networks with the board's own C code | measured on the PC, see below |
-| Firmware for debugging and for booting from flash | builds |
+| Camera, detector, reader and screen on a real board | work; about 23 frames per second, 100 s watched without a stop |
+| Reader trained for tilted plates, and `main.c` in its present order | tested on the PC and built, **not yet run on the board** |
+| Accuracy | measured on the PC with the board's own C code, see below |
 | Tests of `core/` and of the packet with the PC receiver | pass |
-| **Run on a real board** | **not done yet**: speed, camera image and Ethernet are untested |
+| Ethernet, and starting from flash without a debugger | **not tested on the board yet** |
+
+Known: loading the program again without a power cycle can leave the camera or the PSRAM without a start.
+Unplug the board for a moment first.
 
 ## Build
 
@@ -31,7 +49,7 @@ and STM32CubeProgrammer.
 
 ```bash
 mkdir ws && cd ws
-git clone -b zephyr-npu https://github.com/MertEcevit-ops/Edge_AI_Licence_Plate_Detection.git plate-reader
+git clone https://github.com/MertEcevit-ops/Edge_AI_Licence_Plate_Detection.git plate-reader
 python3 -m venv .venv && . .venv/bin/activate && pip install west
 west init -l --mf zephyr_app/west.yml plate-reader && west update
 pip install -r zephyr/scripts/requirements-base.txt
@@ -62,7 +80,7 @@ Without Ethernet: `-DCONFIG_PLATE_LINK=n`.
 
 ## Networks
 
-| | finds plates (`plaka`) | reads a plate (`oku`) |
+| | finds plates (`detector`) | reads a plate (`reader`) |
 |---|---|---|
 | Type | YOLOv8n, 1 class | 9-layer CNN, CTC output |
 | Input | 480x288 RGB | 160x32 grey |
@@ -88,9 +106,19 @@ The detector is cut before the box decoding. Its six raw maps keep separate int8
 
 | Finding + reading, one single frame (178 plates) | float reader | int8 reader |
 |---|---|---|
-| whole plate correct | 98.9 % | 98.9 % |
+| whole plate correct | 97.8 % | 97.8 % |
 | no answer (not sure enough or impossible text) | 1.1 % | 1.1 % |
-| wrong text | 0.0 % | 0.0 % |
+| wrong text | 1.1 % | 1.1 % |
+
+| Tilt of the camera (int8, one single frame) | correct | no answer | wrong |
+|---|---|---|---|
+| -15° | 83.7 % | 2.2 % | 14.0 % |
+| -10° | 92.7 % | 2.2 % | 5.1 % |
+| -5° | 96.1 % | 2.2 % | 1.7 % |
+| 0° | 97.8 % | 1.1 % | 1.1 % |
+| 5° | 94.9 % | 2.2 % | 2.8 % |
+| 10° | 94.9 % | 1.7 % | 3.4 % |
+| 15° | 87.1 % | 1.7 % | 11.2 % |
 
 The board reports a plate only after three equal readings, which should remove part of the wrong ones.
 <!-- /results -->
@@ -102,16 +130,26 @@ night, in rain and with moving cars.
 An earlier model of this project reported 99.4 % mAP50. That split was random although the photos come in
 series of the same car, so the test contained cars from training. The two numbers cannot be compared.
 
+### Files
+
+| File | Content |
+|---|---|
+| `training/checkpoints/detector.pt`, `reader.pt` | trained PyTorch models, the starting point for more training |
+| `model/*_int8.onnx` | the same networks in int8 |
+| `model/*_weights.hex` | weights for the external flash (`west flash-weights`) |
+| `model/*.c, *.h` | code for the NPU, made by `model/generate.sh` |
+
 ### Train again
 
 ```bash
 cd training
+pip install -r requirements.txt               # and PyTorch for your GPU
 python prepare_data.py RAW OUT --coco COCO     # Kaggle: smaildurcan/turkish-license-plate-dataset (CC0)
 python train_detector.py OUT/data.yaml
 python label_plates.py RAW OCR OUT             # plate texts for the reader, by fast-plate-ocr
 python train_reader.py OCR READER --fonts *.ttf
 python quantize_detector.py best.pt OUT/images/train ONNX
-python quantize_reader.py READER/oku.pt OCR ONNX
+python quantize_reader.py READER/reader.pt OCR ONNX
 python evaluate.py OUT OCR ONNX --reader ONNX
 cp ONNX/*_int8.onnx ../model && ../model/generate.sh
 ```
