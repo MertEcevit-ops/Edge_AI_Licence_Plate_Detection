@@ -80,6 +80,29 @@ bool track_vote(struct track *t, const char *text, float conf)
 	return false;
 }
 
+bool track_is_new(struct tracker *k, const char *text, uint32_t now_ms)
+{
+	int at = 0;
+
+	for (int i = 0; i < TRACK_RECENT; i++) {
+		if (strcmp(k->recent[i].text, text) == 0) {
+			bool again = now_ms - k->recent[i].seen_ms > TRACK_AGAIN_MS;
+
+			k->recent[i].seen_ms = now_ms;
+			return again;
+		}
+		if (k->recent[i].text[0] == '\0' ||
+		    (k->recent[at].text[0] != '\0' &&
+		     now_ms - k->recent[i].seen_ms > now_ms - k->recent[at].seen_ms)) {
+			at = i; /* an empty place, or else the oldest entry */
+		}
+	}
+	strncpy(k->recent[at].text, text, PLATE_TEXT_MAX - 1);
+	k->recent[at].text[PLATE_TEXT_MAX - 1] = '\0';
+	k->recent[at].seen_ms = now_ms;
+	return true;
+}
+
 const char *track_text(const struct track *t, float *conf)
 {
 	int at = 0;

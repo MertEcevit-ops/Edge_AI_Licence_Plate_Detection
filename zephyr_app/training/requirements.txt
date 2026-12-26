@@ -1,0 +1,9 @@
+# Versions used for the published models. Install PyTorch for your own GPU first (used: 2.14.1).
+ultralytics==8.4.258
+onnx==1.24.0
+onnxruntime==1.32.0
+onnxslim==0.1.101
+opencv-python==5.1.0.95
+numpy==2.5.5
+pillow==13.0.0
+fast-plate-ocr==1.1.0

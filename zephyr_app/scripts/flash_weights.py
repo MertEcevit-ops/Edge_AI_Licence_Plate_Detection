@@ -16,6 +16,6 @@ class FlashWeights(WestCommand):
             Path.home() / 'STMicroelectronics/STM32Cube/STM32CubeProgrammer/bin/STM32_Programmer_CLI'
         loader = Path(cli).resolve().parent / 'ExternalLoader/MX66UW1G45G_STM32N6570-DK.stldr'
         model = Path(__file__).resolve().parent.parent / 'model'
-        for n in ('plaka', 'oku'):
+        for n in ('detector', 'reader'):
             subprocess.check_call([str(cli), '-c', 'port=SWD', 'mode=HOTPLUG', 'ap=1', '-el', str(loader),
                                    '-w', str(model / f'{n}_weights.hex'), '-v'])

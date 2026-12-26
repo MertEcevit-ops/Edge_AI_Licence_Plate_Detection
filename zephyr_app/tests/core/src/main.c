@@ -176,6 +176,23 @@ ZTEST(track, test_two_plates_and_return)
 	zassert_equal(track_update(&k, &a, 200 + TRACK_LOST_MS + 1)->id, 3);
 }
 
+ZTEST(track, test_same_plate_reported_once)
+{
+	static struct tracker k;
+	char s[] = "34ABC100";
+
+	zassert_true(track_is_new(&k, "34ABC123", 1000));
+	zassert_false(track_is_new(&k, "34ABC123", 9000));
+	zassert_false(track_is_new(&k, "34ABC123", 18000)); /* 9 s after the last sight */
+	zassert_true(track_is_new(&k, "34ABC123", 18001 + TRACK_AGAIN_MS));
+	for (int i = 0; i < TRACK_RECENT; i++) { /* fills the list, the oldest is dropped */
+		s[7] = '0' + i;
+		zassert_true(track_is_new(&k, s, 40000 + i));
+	}
+	zassert_true(track_is_new(&k, "34ABC123", 40100));
+	zassert_false(track_is_new(&k, "34ABC107", 40100));
+}
+
 ZTEST(track, test_table_full)
 {
 	static struct tracker k;

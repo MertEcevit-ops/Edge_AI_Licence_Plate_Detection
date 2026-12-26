@@ -9,7 +9,7 @@
 #define SECURITY_PACKET_HEADER_SIZE   24U
 
 #define SECURITY_MAX_PLAINTEXT_SIZE   2048U
-#define SECURITY_MAX_CIPHERTEXT_SIZE  2064U // Plaintext + padding payı
+#define SECURITY_MAX_CIPHERTEXT_SIZE  2064U // Plaintext + room for padding
 
 typedef enum
 {
@@ -19,7 +19,7 @@ typedef enum
   SECURITY_BUFFER_TOO_BIG=0x03U
 } Security_StatusTypeDef;
 
-/* Ağ üzerinden Host PC'ye basılacak binary paket formatı */
+/* Binary packet sent to the host PC */
 typedef struct __attribute__((packed))
 {
   uint32_t magic;
@@ -31,7 +31,7 @@ typedef struct __attribute__((packed))
   uint32_t plaintext_len;
   uint8_t  iv[16];
   uint8_t  ciphertext[SECURITY_MAX_CIPHERTEXT_SIZE];
-  uint8_t  sha256[32]; /* Burası artık HMAC-SHA256 etiketi taşıyacak */
+  uint8_t  sha256[32]; /* Holds the HMAC-SHA256 tag */
 } SecurityPacket_t;
 
 Security_StatusTypeDef SecurityLayer_Init(void);

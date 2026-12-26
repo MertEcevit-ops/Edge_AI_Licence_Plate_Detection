@@ -59,14 +59,18 @@ def synthetic(fonts):
     pad = 60; im = cv2.copyMakeBorder(im, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=random.randint(10, 160))
     return im, (pad, pad, im.shape[1] - pad, im.shape[0] - pad), ''.join(parts)
 
-def crop(im, box, jit):
-    x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
-    q = np.float32([[x0 - .03 * w, y0 - .08 * h], [x1 + .03 * w, y0 - .08 * h], [x1 + .03 * w, y1 + .08 * h], [x0 - .03 * w, y1 + .08 * h]])
-    if jit:                                            # detector errors, tilt and perspective
-        q += np.random.uniform(-1, 1, (1, 2)).astype(np.float32) * [.02 * w, .08 * h]
-        q += np.random.normal(0, 1, (4, 2)).astype(np.float32) * [.012 * w, .06 * h]
-        a = np.deg2rad(np.random.normal(0, 2.5)); c = q.mean(0); r = np.float32([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
-        q = ((q - c) @ r.T + c).astype(np.float32)
+def crop(im, box, jit, tilt=None):
+    """What the board cuts: the upright box around the plate, which may be tilted inside it."""
+    x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0; c = np.float32([(x0 + x1) / 2, (y0 + y1) / 2])
+    if tilt is None: tilt = 0 if not jit else np.random.normal(0, 2.5) if random.random() < .5 else random.uniform(-15, 15)
+    a = np.deg2rad(tilt); r = np.float32([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+    w, h = w * abs(np.cos(a)) + h * abs(np.sin(a)), h * abs(np.cos(a)) + w * abs(np.sin(a))
+    q = np.float32([[-.53 * w, -.58 * h], [.53 * w, -.58 * h], [.53 * w, .58 * h], [-.53 * w, .58 * h]])
+    if jit:                                            # detector errors and perspective
+        q += np.random.uniform(-1, 1, (1, 2)).astype(np.float32) * [.02 * w, .06 * h]
+        q *= np.random.uniform(.97, 1.05, (1, 2)).astype(np.float32)
+        q += np.random.normal(0, 1, (4, 2)).astype(np.float32) * [.01 * w, .04 * h]
+    q = (q @ r.T + c).astype(np.float32)
     s = random.uniform(.3, 1.0) if jit else 1.0        # far plates have few pixels
     tw = max(48, int(min(w, 230) * s)); th = max(12, int(tw * h / w))
     M = cv2.getPerspectiveTransform(q.astype(np.float32), np.float32([[0, 0], [tw, 0], [tw, th], [0, th]]))
@@ -117,11 +121,11 @@ def main():
     R = [r for r in csv.DictReader(open(a.data / 'labels.csv')) if r['text']]
     held = {r['text'] for r in R if r['split'] != 'train'}
     S = {k: [r for r in R if r['split'] == k and (k != 'train' or r['text'] not in held)] for k in ('train', 'val', 'test')}
-    print({k: len(v) for k, v in S.items()}, 'tekil', {k: len({r['text'] for r in v}) for k, v in S.items()}, flush=True)
+    print({k: len(v) for k, v in S.items()}, 'unique', {k: len({r['text'] for r in v}) for k, v in S.items()}, flush=True)
     dev = 'cuda'; f = a.data / 'crop'
     tr = torch.utils.data.DataLoader(Data(S['train'], f, a.fonts, 256 * 80, .5), 256, num_workers=10, persistent_workers=True, drop_last=True)
     va, te = (torch.utils.data.DataLoader(Data(S[k], f, a.fonts, None, 0), 64) for k in ('val', 'test'))
-    m = Reader().to(dev); print('parametre', sum(p.numel() for p in m.parameters()))
+    m = Reader().to(dev); print('parameters', sum(p.numel() for p in m.parameters()))
     opt = torch.optim.AdamW(m.parameters(), 2e-3, weight_decay=1e-2)
     sch = torch.optim.lr_scheduler.OneCycleLR(opt, 4e-3, total_steps=a.epochs * len(tr)); best = -1
     for e in range(a.epochs):
@@ -131,8 +135,8 @@ def main():
             loss = F.ctc_loss(lp, y.to(dev), torch.full((len(x),), STEPS, device=dev), n.to(dev), zero_infinity=True)
             opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(m.parameters(), 5); opt.step(); sch.step(); L += loss.item()
         s, bad = score(m, va, dev)
-        if s >= best: best = s; torch.save(m.state_dict(), a.out / 'oku.pt')
-        if e % 3 == 2 or e == a.epochs - 1: print(f'{e + 1} kayip {L / len(tr):.4f} val {s:.4f} {time.time() - t0:.0f}s {bad[:6]}', flush=True)
-    m.load_state_dict(torch.load(a.out / 'oku.pt')); s, bad = score(m, te, dev); print(f'TEST tam plaka {s:.4f} ({len(S["test"])})', bad)
+        if s >= best: best = s; torch.save(m.state_dict(), a.out / 'reader.pt')
+        if e % 3 == 2 or e == a.epochs - 1: print(f'{e + 1} loss {L / len(tr):.4f} val {s:.4f} {time.time() - t0:.0f}s {bad[:6]}', flush=True)
+    m.load_state_dict(torch.load(a.out / 'reader.pt')); s, bad = score(m, te, dev); print(f'TEST whole plates {s:.4f} ({len(S["test"])})', bad)
 
 if __name__ == '__main__': main()
